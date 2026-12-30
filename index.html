@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر مشهوور | Mashor Store</title>
+  <!-- خط Cairo العربي من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            neon: '0 0 28px rgba(139, 92, 246, 0.34)',
+            'neon-sm': '0 0 14px rgba(168, 85, 247, 0.42)',
+            'neon-green': '0 0 18px rgba(16, 185, 129, 0.36)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% -10%, #2a1063 0%, #140830 42%, #060312 100%);
+      color: #f5f3ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* شريط تمرير مخصص للأقسام والقوائم */
+    .no-scrollbar::-webkit-scrollbar { height: 4px; width: 4px; }
+    .no-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.55); border-radius: 999px; }
+
+    /* بطاقة زجاجية نيون بنفسجية داكنة */
+    .glass-card {
+      background: linear-gradient(165deg, rgba(32, 16, 72, 0.88), rgba(13, 6, 30, 0.94));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+      border: 1px solid rgba(196, 181, 253, 0.32);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.42);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-purple:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #047857);
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-green:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-red {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      border: 1px solid rgba(253, 164, 175, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-red:hover { filter: brightness(1.1); }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #06b6d4, #0e7490);
+      border: 1px solid rgba(165, 243, 252, 0.3);
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-cyan:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-dark:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(196, 181, 253, 0.48);
+    }
+
+    .dark-input {
+      background: rgba(7, 4, 18, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      color: #f5f3ff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dark-input:focus {
+      outline: none;
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+      color: #ffffff;
+      border-color: rgba(216, 180, 254, 0.55);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.52);
+    }
+
+    .admin-tab.active {
+      background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+      color: #ffffff;
+      border-color: rgba(216, 180, 254, 0.55);
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
+    }
+  </style>
+</head>
+<body class="font-cairo antialiased selection:bg-purple-600 selection:text-white">
+
+  <!-- الهيدر العلوي المثبت -->
+  <header class="sticky top-0 z-30 border-b border-purple-500/25 bg-[#090418]/92 backdrop-blur-xl">
+    <div class="mx-auto max-w-5xl px-3.5 py-3">
+      <!-- الشعار والاسم وحالة المزامنة -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="brandLogoBox" class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-purple-400/45 bg-gradient-to-br from-purple-700 to-[#140830] text-xl font-black text-white shadow-neon-sm">
+            M
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerTitle" class="truncate text-base font-black tracking-tight text-white sm:text-lg">
+              متجر مشهوور | Mashor Store
+            </h1>
+            <p id="headerSubtitle" class="truncate text-[11px] font-semibold text-purple-200/75 sm:text-xs">
+              شحن ألعاب • اشتراكات • خدمات رقمية • تسليم فوري
+            </p>
+          </div>
+        </div>
+
+        <!-- شارة حالة المزامنة وعدد الخدمات -->
+        <span id="statusPill" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-950/75 px-3 py-1 text-xs font-bold text-purple-100">
+          <span id="statusDot" class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span id="statusText">جاهز • 84 خدمة</span>
+        </span>
+      </div>
+
+      <!-- أزرار الأدمن وجلب GET -->
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button id="openAdminBtn" type="button" class="btn-purple inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold text-white sm:text-sm">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          الأدمن
+        </button>
+
+        <button id="headerGetBtn" type="button" class="btn-cyan inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold text-white sm:text-sm">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+          </svg>
+          جلب GET
+        </button>
+      </div>
+
+      <!-- شريط البحث -->
+      <div class="relative mt-3">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="ابحث عن خدمة: ببجي، فري فاير، كاب كات برو، نتفليكس، حسابات..."
+          class="dark-input w-full rounded-2xl py-2.5 pl-4 pr-10 text-sm font-semibold placeholder:text-purple-200/45"
+        />
+        <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-300/65" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+
+      <!-- أزرار تصفية الأقسام الأفقية -->
+      <div id="categoryBar" class="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto pb-1.5"></div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="mx-auto max-w-5xl px-3.5 pb-16 pt-5">
+    <!-- البطاقة الترحيبية (Hero Card) -->
+    <section class="glass-card relative overflow-hidden rounded-3xl p-5 text-center sm:p-8">
+      <div class="pointer-events-none absolute -top-24 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-purple-600/25 blur-3xl"></div>
+
+      <div id="heroBadge" class="relative inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-950/75 px-4 py-1.5 text-xs font-bold text-purple-100">
+        ⚡ 6 أقسام • 84 خدمة جاهزة • طلب مباشر عبر واتساب
+      </div>
+
+      <h2 id="heroHeadline" class="relative mt-4 text-2xl font-black leading-snug text-white sm:text-4xl">
+        اطلب خدمتك أو اشتراكك فوراً
+      </h2>
+
+      <p id="heroSubdesc" class="relative mx-auto mt-3 max-w-xl text-sm font-semibold leading-relaxed text-purple-100/80 sm:text-base">
+        اضغط على أي بطاقة أو زر <span class="font-extrabold text-white">اطلب الآن</span> لإدخال الآيدي والملاحظات ثم التحويل مباشرة إلى واتساب
+        <span id="heroPhone" dir="ltr" class="font-black text-emerald-400">963942282943</span> مع رسالة طلب جاهزة.
+      </p>
+
+      <div class="relative mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button id="directContactBtn" type="button" class="btn-purple inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-extrabold text-white">
+          <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.03 2 11c0 2.13.84 4.09 2.24 5.63L3 22l5.61-1.47A10.6 10.6 0 0012 20c5.52 0 10-4.03 10-9s-4.48-9-10-9z" />
+          </svg>
+          تواصل مباشر
+        </button>
+
+        <button id="showAllBtn" type="button" class="btn-dark inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-extrabold text-purple-100">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          عرض الكل
+        </button>
+      </div>
+    </section>
+
+    <!-- حاوية الأقسام والخدمات -->
+    <div id="sectionsContainer" class="mt-7 space-y-8"></div>
+
+    <!-- رسالة عدم وجود نتائج -->
+    <div id="emptyState" class="glass-card mt-6 hidden rounded-3xl p-8 text-center">
+      <p class="text-base font-bold text-purple-200">لم يتم العثور على خدمات مطابقة لبحثك.</p>
+      <button id="resetSearchBtn" type="button" class="btn-purple mt-3 rounded-xl px-4 py-2 text-xs font-bold">
+        إعادة عرض الكل
+      </button>
+    </div>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="border-t border-purple-500/20 bg-[#060312]/90 py-6">
+    <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
+      <p id="footerCopyright" class="text-xs font-bold text-purple-200/75">
+        © 2026 متجر مشهوور | Mashor Store — جميع الحقوق محفوظة
+      </p>
+      <div id="footerSocials" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+  </footer>
+
+  <!-- نافذة الطلب التفاعلية (قبل التحويل إلى واتساب) -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/82 p-3.5 backdrop-blur-sm">
+    <div class="glass-card max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl p-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="orderModalCategory" class="inline-block rounded-full border border-purple-400/35 bg-purple-600/25 px-2.5 py-0.5 text-[11px] font-bold text-purple-200">
+            الألعاب
+          </span>
+          <h3 id="orderModalTitle" class="mt-1 text-lg font-black text-white">ببجي موبايل UC</h3>
+          <p id="orderModalPrice" class="mt-0.5 text-sm font-extrabold text-emerald-400">300 ل.س Syp</p>
+        </div>
+        <button id="closeOrderModalBtn" type="button" class="btn-dark rounded-xl px-2.5 py-1 text-xs font-bold text-purple-200">إغلاق</button>
+      </div>
+
+      <div class="mt-4 space-y-3.5">
+        <!-- حقل الآيدي / الرابط / اسم الحساب -->
+        <div>
+          <label for="orderIdInput" class="mb-1 block text-xs font-bold text-purple-100">
+            الآيدي (ID) / الرابط / اسم الحساب
+          </label>
+          <input
+            id="orderIdInput"
+            type="text"
+            placeholder="مثال: 5123456789 أو @username أو رابط الحساب"
+            class="dark-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-semibold placeholder:text-purple-200/40"
+          />
+        </div>
+
+        <!-- حقل الملاحظات أو التفاصيل الإضافية -->
+        <div>
+          <label for="orderNotesInput" class="mb-1 block text-xs font-bold text-purple-100">
+            ملاحظات أو تفاصيل إضافية (مثل الباقة أو الكمية)
+          </label>
+          <textarea
+            id="orderNotesInput"
+            rows="2"
+            placeholder="مثال: أريد باقة 300 شدة أو تفاصيل إضافية..."
+            class="dark-input w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold leading-relaxed placeholder:text-purple-200/40"
+          ></textarea>
+        </div>
+
+        <!-- معاينة الرسالة الجاهزة -->
+        <div>
+          <label class="mb-1 block text-xs font-bold text-purple-300">معاينة رسالة الطلب الجاهزة:</label>
+          <textarea
+            id="orderMessageText"
+            rows="4"
+            readonly
+            class="dark-input w-full rounded-2xl bg-[#05020e] p-3 text-xs font-semibold leading-relaxed text-purple-100"
+          ></textarea>
+        </div>
+
+        <!-- أزرار الإجراء: إرسال واتساب، نسخ الرسالة، إغلاق -->
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button id="sendWhatsappBtn" type="button" class="btn-green inline-flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-xs font-extrabold text-white">
+            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.03 2 11c0 2.13.84 4.09 2.24 5.63L3 22l5.61-1.47A10.6 10.6 0 0012 20c5.52 0 10-4.03 10-9s-4.48-9-10-9z" />
+            </svg>
+            إرسال واتساب
+          </button>
+
+          <button id="copyMessageBtn" type="button" class="btn-purple rounded-2xl py-2.5 text-xs font-extrabold text-white">
+            نسخ الرسالة
+          </button>
+        </div>
+
+        <button id="closeOrderModalFooterBtn" type="button" class="btn-dark w-full rounded-2xl py-2 text-xs font-bold text-purple-200">
+          إغلاق
+        </button>
+
+        <p id="orderFeedback" class="min-h-[1.1rem] text-center text-xs font-bold text-emerald-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الأدمن (Modal) -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-3 backdrop-blur-md">
+    <div class="glass-card max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-4 sm:p-6">
+
+      <!-- شاشة تسجيل الدخول -->
+      <div id="adminLoginView" class="mx-auto max-w-sm py-6 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-900/50 text-2xl shadow-neon-sm">
+          🛡️
+        </div>
+        <h2 class="mt-4 text-xl font-black text-white">لوحة تحكم الأدمن — Mashor Store</h2>
+        <p class="mt-1 text-xs font-semibold text-purple-200/75">أدخل كلمة المرور للتحكم الكامل بالمتجر ومزامنة Firebase</p>
+        <input
+          id="adminPassInput"
+          type="password"
+          placeholder="كلمة المرور (الافتراضية: admin123)"
+          class="dark-input mt-4 w-full rounded-2xl px-4 py-3 text-center text-sm font-bold"
+        />
+        <p id="loginError" class="mt-2 min-h-[1.25rem] text-xs font-bold text-rose-400"></p>
+        <div class="mt-3 flex gap-2">
+          <button id="adminLoginBtn" type="button" class="btn-purple flex-1 rounded-2xl py-2.5 text-sm font-extrabold">
+            دخول
+          </button>
+          <button id="closeLoginBtn" type="button" class="btn-red rounded-2xl px-5 py-2.5 text-sm font-extrabold">
+            إغلاق
+          </button>
+        </div>
+      </div>
+
+      <!-- لوحة التحكم الكاملة بعد تسجيل الدخول -->
+      <div id="adminPanelView" class="hidden">
+        <div class="flex flex-col gap-3 border-b border-purple-500/25 pb-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 class="text-lg font-black text-white sm:text-xl">لوحة تحكم الأدمن — Mashor Store</h2>
+            <p class="mt-0.5 text-xs font-semibold text-purple-200/75">
+              إدارة الخدمات، المزامنة السحابية مع Firebase Firestore، إعدادات المتجر، وكلمة السر
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="restoreDefaultsBtn" type="button" class="btn-purple rounded-full px-3.5 py-1.5 text-xs font-bold">
+              استعادة الكتالوج الافتراضي
+            </button>
+            <button id="lockAdminBtn" type="button" class="btn-dark rounded-full px-3.5 py-1.5 text-xs font-bold text-purple-100">
+              قفل
+            </button>
+            <button id="closeAdminBtn" type="button" class="btn-red rounded-full px-3.5 py-1.5 text-xs font-bold text-white">
+              إغلاق
+            </button>
+          </div>
+        </div>
+
+        <!-- تبويبات لوحة الأدمن -->
+        <div class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-2">
+          <button type="button" data-tab="sync" class="admin-tab active shrink-0 rounded-xl border border-purple-500/25 bg-[#0f0824] px-4 py-2 text-xs font-extrabold text-purple-100">
+            المزامنة السحابية والنسخ
+          </button>
+          <button type="button" data-tab="services" class="admin-tab shrink-0 rounded-xl border border-purple-500/25 bg-[#0f0824] px-4 py-2 text-xs font-extrabold text-purple-100">
+            إدارة الخدمات
+          </button>
+          <button type="button" data-tab="settings" class="admin-tab shrink-0 rounded-xl border border-purple-500/25 bg-[#0f0824] px-4 py-2 text-xs font-extrabold text-purple-100">
+            إعدادات المتجر والروابط
+          </button>
+          <button type="button" data-tab="password" class="admin-tab shrink-0 rounded-xl border border-purple-500/25 bg-[#0f0824] px-4 py-2 text-xs font-extrabold text-purple-100">
+            تغيير كلمة السر
+          </button>
+        </div>
+
+        <!-- تبويب 1: المزامنة السحابية والنسخ -->
+        <div id="tab-sync" class="admin-tab-content mt-3 space-y-4">
+          <div class="rounded-2xl border border-purple-500/30 bg-[#100826]/90 p-4 space-y-3">
+            <h3 class="text-base font-extrabold text-white">إعدادات Firebase Firestore</h3>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">معرف المشروع (Project ID)</label>
+                <input id="fsProjectIdInput" type="text" dir="ltr" value="hasan-7e417" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold text-left" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">مسار المجموعة / المستند (Collection / Doc)</label>
+                <input id="fsDocPathInput" type="text" dir="ltr" value="store/config" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold text-left" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="saveFsSettingsBtn" type="button" class="btn-purple rounded-xl px-4 py-2 text-xs font-extrabold">
+                حفظ الإعدادات
+              </button>
+              <button id="syncGetBtn" type="button" class="btn-cyan rounded-xl px-4 py-2 text-xs font-extrabold">
+                جلب GET
+              </button>
+              <button id="syncPutBtn" type="button" class="btn-green rounded-xl px-4 py-2 text-xs font-extrabold">
+                رفع PUT
+              </button>
+            </div>
+
+            <!-- سجل المزامنة المباشر -->
+            <div id="syncLogBox" class="no-scrollbar max-h-44 overflow-y-auto rounded-2xl border border-purple-500/25 bg-[#06030f] p-3 font-mono text-[11px] leading-relaxed text-purple-100/90">
+              <div class="text-purple-300/75">سجل المزامنة جاهز...</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-purple-500/30 bg-[#100826]/90 p-4">
+            <h3 class="text-base font-extrabold text-white">النسخ الاحتياطي JSON (تصدير / استيراد)</h3>
+            <p class="mt-1 text-xs font-semibold text-purple-200/70">احفظ نسخة احتياطية كاملة من جميع الخدمات والإعدادات أو استورد ملف JSON.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="exportJsonBtn" type="button" class="btn-green rounded-xl px-5 py-2 text-xs font-extrabold">
+                تصدير JSON
+              </button>
+              <label class="btn-purple cursor-pointer rounded-xl px-5 py-2 text-xs font-extrabold">
+                استيراد JSON
+                <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 2: إدارة الخدمات -->
+        <div id="tab-services" class="admin-tab-content mt-3 hidden space-y-4">
+          <div class="rounded-2xl border border-purple-500/30 bg-[#100826]/90 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="srvFormHeading" class="text-base font-extrabold text-white">إضافة خدمة جديدة</h3>
+              <button id="cancelEditSrvBtn" type="button" class="btn-dark hidden rounded-lg px-2.5 py-1 text-[11px] font-bold">إلغاء التعديل</button>
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input id="srvNameInput" type="text" placeholder="اسم الخدمة (مثال: ببجي موبايل UC)" class="dark-input rounded-xl px-3 py-2 text-xs font-bold" />
+              <select id="srvCatInput" class="dark-input rounded-xl px-3 py-2 text-xs font-bold"></select>
+              <input id="srvPriceInput" type="text" placeholder="السعر (مثال: 300 ل.س Syp)" class="dark-input rounded-xl px-3 py-2 text-xs font-bold" />
+              <input id="srvDescInput" type="text" placeholder="وصف الخدمة" class="dark-input rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <button id="saveServiceBtn" type="button" class="btn-green rounded-xl px-5 py-2 text-xs font-extrabold">
+              + إضافة ومزامنة مع Firestore
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-purple-500/30 bg-[#100826]/90 p-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-white">جميع الخدمات (<span id="adminServicesCount">84</span>)</h3>
+              <input id="adminSrvFilter" type="text" placeholder="بحث داخل الخدمات..." class="dark-input rounded-xl px-3 py-1.5 text-xs font-semibold" />
+            </div>
+            <div id="adminServicesList" class="no-scrollbar max-h-72 space-y-2 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- تبويب 3: إعدادات المتجر والروابط -->
+        <div id="tab-settings" class="admin-tab-content mt-3 hidden">
+          <div class="rounded-2xl border border-purple-500/30 bg-[#100826]/90 p-4 space-y-3">
+            <h3 class="text-base font-extrabold text-white">تعديل بيانات المتجر والروابط الاجتماعية</h3>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">اسم المتجر</label>
+                <input id="editStoreName" type="text" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">الوصف الفرعي</label>
+                <input id="editStoreSubtitle" type="text" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">حرف اللوجو أو رابط صورة اللوجو</label>
+                <input id="editBrandLogo" type="text" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">رقم واتساب (963942282943)</label>
+                <input id="editWhatsappNum" type="text" dir="ltr" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold text-left" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">عنوان البطاقة الترحيبية</label>
+                <input id="editHeroHeadline" type="text" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">نص حقوق الملكية</label>
+                <input id="editCopyright" type="text" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">رابط تيليجرام</label>
+                <input id="editTelegramUrl" type="text" dir="ltr" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold text-left" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-200/80">رابط إنستغرام</label>
+                <input id="editInstagramUrl" type="text" dir="ltr" class="dark-input w-full rounded-xl px-3.5 py-2 text-xs font-bold text-left" />
+              </div>
+            </div>
+            <button id="saveSettingsBtn" type="button" class="btn-green rounded-xl px-5 py-2.5 text-xs font-extrabold">
+              حفظ ومزامنة إعدادات المتجر
+            </button>
+          </div>
+        </div>
+
+        <!-- تبويب 4: تغيير كلمة السر -->
+        <div id="tab-password" class="admin-tab-content mt-3 hidden">
+          <div class="rounded-2xl border border-purple-500/30 bg-[#100826]/90 p-4 space-y-3">
+            <h3 class="text-base font-extrabold text-white">تحديث كلمة سر الأدمن (SHA-256)</h3>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-purple-200/80">كلمة المرور الجديدة</label>
+              <input id="newPassInput" type="password" placeholder="أدخل كلمة المرور الجديدة" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-purple-200/80">تأكيد كلمة المرور الجديدة</label>
+              <input id="confirmPassInput" type="password" placeholder="أعد إدخال كلمة المرور" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+            </div>
+            <p id="passFeedback" class="min-h-[1.2rem] text-xs font-bold"></p>
+            <button id="updatePassBtn" type="button" class="btn-purple rounded-xl px-5 py-2 text-xs font-extrabold">
+              حفظ كلمة السر في Firestore
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار Toast عائم -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 translate-y-4 rounded-full border border-purple-400/45 bg-[#190c3b]/95 px-5 py-2.5 text-xs font-extrabold text-white opacity-0 shadow-neon transition-all duration-200">
+    تم النسخ بنجاح
+  </div>
+
+  <!-- منطق التطبيق وربط Firebase Firestore -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_PROJECT_ID = "hasan-7e417";
+    const DEFAULT_DOC_PATH = "store/config";
+    const LOCAL_STORAGE_KEY = "mashor_store_hasan_7e417_v4";
+    // SHA-256 لـ "admin123"
+    const DEFAULT_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+
+    function buildFirebaseConfig(projectId) {
+      const pid = (projectId || DEFAULT_PROJECT_ID).trim() || DEFAULT_PROJECT_ID;
+      if (pid === DEFAULT_PROJECT_ID) {
+        return {
+          apiKey: "AIzaSyB2jArT0hydQZo1Jba7dBFRYbktdNgr2Xs",
+          authDomain: "hasan-7e417.firebaseapp.com",
+          projectId: "hasan-7e417",
+          storageBucket: "hasan-7e417.firebasestorage.app",
+          messagingSenderId: "640566505183",
+          appId: "1:640566505183:web:c0697e29ca4d81cfcec36a"
+        };
+      }
+      return {
+        apiKey: "AIzaSyB2jArT0hydQZo1Jba7dBFRYbktdNgr2Xs",
+        authDomain: `${pid}.firebaseapp.com`,
+        projectId: pid,
+        storageBucket: `${pid}.firebasestorage.app`,
+        messagingSenderId: "640566505183",
+        appId: "1:640566505183:web:c0697e29ca4d81cfcec36a"
+      };
+    }
+
+    // 6 أقسام منظمة (84 خدمة إجمالاً: 14 + 16 + 12 + 12 + 12 + 12)
+    const CATEGORIES = [
+      { id: "games", name: "الألعاب", icon: "🎮" },
+      { id: "social", name: "السوشيال ميديا", icon: "📱" },
+      { id: "paid-subs", name: "الاشتراكات المدفوعة", icon: "💎" },
+      { id: "paid-apps", name: "التطبيقات المدفوعة", icon: "🚀" },
+      { id: "social-apps", name: "تطبيقات السوشيال ميديا المدفوعة", icon: "⚡" },
+      { id: "accounts-trade", name: "بيع وشراء حسابات السوشيال ميديا", icon: "🔄" }
+    ];
+
+    function buildDefaultServices() {
+      const catalog = {
+        games: [
+          ["ببجي موبايل UC", "شحن شدات ببجي موبايل المباشر بالآيدي مع وصول فوري.", "300 ل.س Syp"],
+          ["فري فاير جواهر", "شحن جواهر فري فاير الفوري عبر الآيدي بأفضل الأسعار.", "250 ل.س Syp"],
+          ["كول أوف ديوتي موبايل", "شحن نقاط CP لكول أوف ديوتي موبايل بسرعة وأمان.", "350 ل.س Syp"],
+          ["روبلوكس روبوكس", "شحن رصيد روبوكس لحسابك في روبلوكس بسهولة.", "400 ل.س Syp"],
+          ["فالورانت", "شحن نقاط فالورانت VP لحسابك مع تسليم سريع.", "500 ل.س Syp"],
+          ["إي فوتبول كوينز", "شحن كوينز إي فوتبول المباشر عبر الآيدي.", "300 ل.س Syp"],
+          ["كلاش أوف كلانس", "شحن جواهر وباقات كلاش أوف كلانس بشكل رسمي.", "350 ل.س Syp"],
+          ["كلاش رويال", "شحن جواهر وتذكرة كلاش رويال بسرعة عالية.", "300 ل.س Syp"],
+          ["موبايل ليجندز", "شحن جواهر موبايل ليجندز بالآيدي والسيرفر فوراً.", "280 ل.س Syp"],
+          ["ماينكرافت", "تفعيل وشحن باقات ماينكرافت الأصلية.", "450 ل.س Syp"],
+          ["ليج أوف ليجندز", "شحن نقاط RP للعبة ليج أوف ليجندز.", "400 ل.س Syp"],
+          ["أمل الشعوب", "شحن نقاط أمل الشعوب لحسابك بسرعة وموثوقية.", "300 ل.س Syp"],
+          ["فورت نايت", "شحن فيبوكس V-Bucks فورت نايت مع ضمان كامل.", "450 ل.س Syp"],
+          ["بوكر تكساس", "شحن رصيد فيش بوكر تكساس بسرعة وأمان.", "300 ل.س Syp"]
+        ],
+        social: [
+          ["بوت تلغرام", "إنشاء وتجهيز بوت تلغرام متكامل حسب طلبك بسرعة عالية.", "300 ل.س Syp"],
+          ["متابعين إنستغرام", "زيادة متابعين إنستغرام بجودة ممتازة وسرعة تنفيذ فورية.", "300 ل.س Syp"],
+          ["مشاهدات تيك توك", "رفع مشاهدات مقاطع تيك توك بسرعة عالية.", "200 ل.س Syp"],
+          ["لايكات تيك توك", "دعم فيديوهات تيك توك بلايكات سريعة وموثوقة.", "200 ل.س Syp"],
+          ["مشاهدات يوتيوب", "زيادة مشاهدات فيديوهات يوتيوب لدعم القناة.", "350 ل.س Syp"],
+          ["اشتراكات يوتيوب", "دعم قناتك بمشتركين يوتيوب بسرعة منتظمة.", "500 ل.س Syp"],
+          ["أعضاء قنوات تلغرام", "زيادة أعضاء قنوات ومجموعات تلغرام بسهولة.", "300 ل.س Syp"],
+          ["مشاهدات منشورات تلغرام", "دعم تلقائي لمشاهدات منشورات قنوات تلغرام.", "150 ل.س Syp"],
+          ["متابعين فيسبوك", "زيادة متابعين صفحات وحسابات فيسبوك.", "300 ل.س Syp"],
+          ["مشاهدات ريلز", "تعزيز مشاهدات الريلز للوصول لأكبر جمهور.", "200 ل.س Syp"],
+          ["تعليقات مخصصة", "إضافة تعليقات مخصصة حسب طلبك على المنشورات.", "350 ل.س Syp"],
+          ["حفظ منشورات", "زيادة حفظ المنشورات لتعزيز التفاعل العام.", "200 ل.س Syp"],
+          ["مشاركات", "زيادة مشاركات المنشورات لرفع الانتشار.", "250 ل.س Syp"],
+          ["بث مباشر", "دعم البث المباشر بمتابعة ومشاهدات فورية.", "400 ل.س Syp"],
+          ["توثيق حسابات", "متابعة وإجراءات توثيق الحسابات والصفحات.", "1500 ل.س Syp"],
+          ["إدارة صفحات", "إدارة وتنسيق صفحات السوشيال ميديا باحتراف.", "800 ل.س Syp"]
+        ],
+        "paid-subs": [
+          ["نتفليكس 4K", "اشتراك نتفليكس بدقة 4K مع ضمان كامل طوال مدة الاشتراك.", "450 ل.س Syp"],
+          ["سبوتيفاي بريميوم", "تفعيل سبوتيفاي بريميوم للاستماع بدون إعلانات.", "350 ل.س Syp"],
+          ["يوتيوب بريميوم", "مشاهدة يوتيوب بدون إعلانات مع تشغيل في الخلفية.", "350 ل.س Syp"],
+          ["شاهد VIP", "اشتراك شاهد VIP لمشاهدة المسلسلات والأفلام والرياضة.", "450 ل.س Syp"],
+          ["أمازون برايم", "اشتراك أمازون برايم بجودة عالية ومزايا متكاملة.", "400 ل.س Syp"],
+          ["ديزني بلس", "اشتراك ديزني بلس لأحدث الأفلام والمسلسلات.", "450 ل.س Syp"],
+          ["أنغامي بلس", "تفعيل أنغامي بلس للموسيقى والتحميل دون قيود.", "300 ل.س Syp"],
+          ["بلايستيشن بلس", "تفعيل باقات بلايستيشن بلس للعب أونلاين والألعاب.", "750 ل.س Syp"],
+          ["إكس بوكس جيم باس", "اشتراك إكس بوكس جيم باس لمكتبة الألعاب الواسعة.", "700 ل.س Syp"],
+          ["ديسكورد نيترو", "تفعيل ديسكورد نيترو بكافة المزايا الإضافية.", "600 ل.س Syp"],
+          ["سناب شات بلس", "تفعيل ميزات سناب شات بلس الحصرية على حسابك.", "350 ل.س Syp"],
+          ["آبل ميوزك", "اشتراك آبل ميوزك عالي الجودة على أجهزتك.", "350 ل.س Syp"]
+        ],
+        "paid-apps": [
+          ["كاب كات برو", "تفعيل كاب كات برو مع جميع القوالب والتأثيرات الاحترافية.", "450 ل.س Syp"],
+          ["ألايت موشن برو", "تفعيل ألايت موشن برو لتصميم وتحريك الفيديو.", "400 ل.س Syp"],
+          ["بيكس آرت جولد", "تفعيل بيكس آرت جولد لأدوات التعديل والذكاء الاصطناعي.", "350 ل.س Syp"],
+          ["كانفا برو", "تفعيل كانفا برو للتصاميم الجرافيكية والعروض.", "400 ل.س Syp"],
+          ["إنشوت برو", "تفعيل إنشوت برو للمونتاج وتعديل الصور بدون علامة مائية.", "300 ل.س Syp"],
+          ["فانتو برو", "تفعيل فانتو برو لإضافة الخطوط والنصوص الاحترافية.", "250 ل.س Syp"],
+          ["ريميني برو", "تفعيل ريميني برو لتحسين جودة الصور والوجوه.", "350 ل.س Syp"],
+          ["لايت روم", "تفعيل لايت روم مع الفلاتر والأدوات المتقدمة للصور.", "350 ل.س Syp"],
+          ["مايكروسوفت 365", "تفعيل حزمة أوفيس مايكروسوفت 365 الأصلية.", "650 ل.س Syp"],
+          ["أدوبي كريتيف", "تفعيل تطبيقات أدوبي للتصميم والمونتاج.", "1200 ل.س Syp"],
+          ["ويندوز برو", "مفتاح وتفعيل نظام ويندوز برو الأصلي.", "500 ل.س Syp"],
+          ["IDM تفعيل", "تفعيل برنامج إنترنت داونلود مانجر للتحميل السريع.", "250 ل.س Syp"]
+        ],
+        "social-apps": [
+          ["أدوات إدارة إنستغرام", "أدوات متقدمة لإدارة حسابات إنستغرام وتنظيم التفاعل.", "550 ل.س Syp"],
+          ["جدولة منشورات السوشيال", "جدولة ونشر المحتوى تلقائياً عبر المنصات الاجتماعية.", "450 ل.س Syp"],
+          ["أتمتة رسائل واتساب", "أدوات أتمتة والرد الفوري على رسائل واتساب.", "650 ل.س Syp"],
+          ["بوتات رد تلقائي", "إعداد بوتات رد تلقائي ذكية للرسائل والتعليقات.", "500 ل.س Syp"],
+          ["فلاتر وتأثيرات مدفوعة", "حزم فلاتر وتأثيرات مدفوعة لتعزيز جودة المحتوى.", "350 ل.س Syp"],
+          ["تحليلات متقدمة", "تقارير وإحصائيات تحليلية دقيقة لأداء الحسابات.", "450 ل.س Syp"],
+          ["أدوات نمو تيك توك", "أدوات ومساعدات متخصصة لنمو حسابات تيك توك.", "500 ل.س Syp"],
+          ["أدوات إدارة تلغرام", "أدوات متكاملة لإدارة القنوات والمجموعات في تلغرام.", "450 ل.س Syp"],
+          ["قوالب ستوري احترافية", "مجموعة قوالب ستوري جاهزة وقابلة للتعديل السريع.", "300 ل.س Syp"],
+          ["أدوات مونتاج ريلز", "أدوات سريعة لتجهيز ومونتاج مقاطع الريلز القصيرة.", "400 ل.س Syp"],
+          ["نظام تذاكر دعم", "نظام متكامل لاستقبال ومتابعة تذاكر دعم العملاء.", "600 ل.س Syp"],
+          ["أدوات تسويق متكاملة", "حزمة أدوات تسويقية رقمية لإدارة الحملات بكفاءة.", "750 ل.س Syp"]
+        ],
+        "accounts-trade": [
+          ["شراء حساب إنستغرام قديم", "شراء حساب إنستغرام قديم جاهز مع تسليم آمن ومضمون.", "1200 ل.س Syp"],
+          ["بيع حساب إنستغرام متفاعل", "عرض وبيع حسابك الإنستغرام المتفاعل عبر المتجر بوساطة آمنة.", "حسب التقييم"],
+          ["شراء حساب تيك توك نشط", "حسابات تيك توك نشطة ومهيأة للنشر والمحتوى.", "1100 ل.س Syp"],
+          ["بيع حساب تيك توك متابعين", "بيع حساب تيك توك صاحب متابعين بتسعير عادل وسريع.", "حسب التقييم"],
+          ["شراء قناة تلغرام جاهزة", "قنوات تلغرام جاهزة بأعضاء وتفاعل متنوع.", "900 ل.س Syp"],
+          ["بيع قناة أو مجموعة تلغرام", "بيع قناتك أو مجموعتك في تلغرام بضمان ونقل ملكية كامل.", "حسب التقييم"],
+          ["شراء صفحة فيسبوك", "شراء صفحات فيسبوك جاهزة للنشر والترويج.", "850 ل.س Syp"],
+          ["بيع صفحة فيسبوك متفاعلة", "بيع صفحات فيسبوك متفاعلة وتسليم الحقوق بالكامل.", "حسب التقييم"],
+          ["شراء حساب يوتيوب مفعل", "حسابات يوتيوب مفعلة وجاهزة لإدارة القنوات.", "1000 ل.س Syp"],
+          ["بيع قناة يوتيوب", "بيع قنوات يوتيوب مع فحص كامل ونقل ملكية آمن.", "حسب التقييم"],
+          ["شراء حساب سناب شات", "حسابات سناب شات جاهزة للتواصل والمحتوى.", "800 ل.س Syp"],
+          ["تقييم وفحص حسابات السوشيال ميديا", "فحص وتقييم قيمة حسابات التواصل الاجتماعي قبل البيع أو الشراء.", "250 ل.س Syp"]
+        ]
+      };
+
+      const services = [];
+      CATEGORIES.forEach(cat => {
+        const rows = catalog[cat.id] || [];
+        rows.forEach(([name, description, price], idx) => {
+          services.push({
+            id: `${cat.id}-${idx + 1}`,
+            category: cat.id,
+            name,
+            description,
+            price,
+            defaultOrderMessage: `أريد طلب خدمة: ${name}`
+          });
+        });
+      });
+      return services;
+    }
+
+    const defaultState = {
+      title: "متجر مشهوور | Mashor Store",
+      subtitle: "شحن ألعاب • اشتراكات • خدمات رقمية • تسليم فوري",
+      brandLogo: "M",
+      heroHeadline: "اطلب خدمتك أو اشتراكك فوراً",
+      phone: "963942282943",
+      copyright: "© 2026 متجر مشهوور | Mashor Store — جميع الحقوق محفوظة",
+      adminPasswordHash: DEFAULT_PASS_HASH,
+      projectId: DEFAULT_PROJECT_ID,
+      docPath: DEFAULT_DOC_PATH,
+      socials: [
+        { label: "تيليجرام", url: "https://t.me/" },
+        { label: "واتساب", url: "https://wa.me/963942282943" },
+        { label: "إنستغرام", url: "https://instagram.com/" }
+      ],
+      services: buildDefaultServices()
+    };
+
+    let state = loadLocalState();
+    let activeCategory = "all";
+    let searchQuery = "";
+    let adminFilter = "";
+    let editingServiceId = null;
+    let selectedService = null;
+    let unsubscribeLive = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.services) && parsed.services.length > 0) {
+            return {
+              ...defaultState,
+              ...parsed,
+              services: parsed.services.map(s => ({
+                ...s,
+                defaultOrderMessage: s.defaultOrderMessage || `أريد طلب خدمة: ${s.name}`
+              }))
+            };
+          }
+        }
+      } catch (e) {}
+      return structuredClone(defaultState);
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getFirestoreInstance() {
+      const pid = (document.getElementById("fsProjectIdInput")?.value || state.projectId || DEFAULT_PROJECT_ID).trim() || DEFAULT_PROJECT_ID;
+      const appName = `mashor-${pid}`;
+      const existing = getApps().find(a => a.name === appName);
+      const app = existing || initializeApp(buildFirebaseConfig(pid), appName);
+      return getFirestore(app);
+    }
+
+    function getStoreDocRef() {
+      const db = getFirestoreInstance();
+      const rawPath = (document.getElementById("fsDocPathInput")?.value || state.docPath || DEFAULT_DOC_PATH).trim() || DEFAULT_DOC_PATH;
+      const segments = rawPath.split("/").filter(Boolean);
+      const colName = segments[0] || "store";
+      const docName = segments[1] || "config";
+      return doc(db, colName, docName);
+    }
+
+    async function sha256Hex(plainText) {
+      const bytes = new TextEncoder().encode(plainText);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function copyToClipboard(text, msg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(msg || "تم النسخ بنجاح");
+        return true;
+      } catch (e) {
+        showToast("تعذر النسخ");
+        return false;
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function logSync(message, level = "info") {
+      const box = document.getElementById("syncLogBox");
+      if (!box) return;
+      const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const entry = document.createElement("div");
+      entry.className = level === "ok" ? "text-emerald-400" : level === "err" ? "text-rose-400" : "text-purple-200";
+      entry.textContent = `[${time}] ${message}`;
+      box.prepend(entry);
+    }
+
+    function setSyncStatus(label, connected = true) {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      text.textContent = `${label} • ${state.services.length} خدمة`;
+      if (connected) {
+        dot.className = "h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+      } else {
+        dot.className = "h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]";
+      }
+    }
+
+    // رسم الواجهة بالكامل
+    function renderStorefront() {
+      const services = state.services || [];
+      document.getElementById("headerTitle").textContent = state.title || defaultState.title;
+      document.getElementById("headerSubtitle").textContent = state.subtitle || defaultState.subtitle;
+      document.getElementById("heroHeadline").textContent = state.heroHeadline || defaultState.heroHeadline;
+      document.getElementById("heroPhone").textContent = state.phone || defaultState.phone;
+      document.getElementById("footerCopyright").textContent = state.copyright || defaultState.copyright;
+      document.title = state.title || defaultState.title;
+      document.getElementById("heroBadge").textContent = `⚡ ${CATEGORIES.length} أقسام • ${services.length} خدمة جاهزة • طلب مباشر عبر واتساب`;
+      document.getElementById("adminServicesCount").textContent = services.length;
+
+      // اللوجو
+      const logoBox = document.getElementById("brandLogoBox");
+      const logoVal = (state.brandLogo || "M").trim();
+      if (/^https?:\/\//i.test(logoVal)) {
+        logoBox.innerHTML = `<img src="${logoVal}" alt="Logo" class="h-full w-full object-cover" />`;
+      } else {
+        logoBox.textContent = logoVal.slice(0, 2) || "M";
+      }
+
+      // الروابط الاجتماعية في الفوتر
+      const footerSocials = document.getElementById("footerSocials");
+      footerSocials.innerHTML = "";
+      (state.socials || []).forEach(soc => {
+        const link = document.createElement("a");
+        link.href = soc.url || "#";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "btn-dark rounded-full px-3.5 py-1 text-xs font-bold text-purple-100";
+        link.textContent = soc.label || "رابط";
+        footerSocials.appendChild(link);
+      });
+
+      // أزرار التصنيفات الأفقية
+      const categoryBar = document.getElementById("categoryBar");
+      categoryBar.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `cat-pill shrink-0 rounded-full border border-purple-500/25 bg-[#12092b] px-4 py-1.5 text-xs font-extrabold text-purple-100 transition ${activeCategory === "all" ? "active" : ""}`;
+      allBtn.textContent = `الكل (${services.length})`;
+      allBtn.onclick = () => { activeCategory = "all"; renderStorefront(); };
+      categoryBar.appendChild(allBtn);
+
+      CATEGORIES.forEach(cat => {
+        const count = services.filter(s => s.category === cat.id).length;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `cat-pill shrink-0 rounded-full border border-purple-500/25 bg-[#12092b] px-4 py-1.5 text-xs font-extrabold text-purple-100 transition ${activeCategory === cat.id ? "active" : ""}`;
+        pill.textContent = `${cat.icon} ${cat.name} (${count})`;
+        pill.onclick = () => { activeCategory = cat.id; renderStorefront(); };
+        categoryBar.appendChild(pill);
+      });
+
+      // تصفية وعرض الأقسام والبطاقات
+      const q = searchQuery.trim().toLowerCase();
+      const container = document.getElementById("sectionsContainer");
+      const emptyState = document.getElementById("emptyState");
+      container.innerHTML = "";
+
+      let visibleCount = 0;
+
+      CATEGORIES.forEach(cat => {
+        if (activeCategory !== "all" && activeCategory !== cat.id) return;
+
+        const catServices = services.filter(s => {
+          const sameCat = s.category === cat.id;
+          const matchesSearch = !q ||
+            (s.name && s.name.toLowerCase().includes(q)) ||
+            (s.description && s.description.toLowerCase().includes(q)) ||
+            (s.price && s.price.toLowerCase().includes(q));
+          return sameCat && matchesSearch;
+        });
+
+        if (catServices.length === 0) return;
+        visibleCount += catServices.length;
+
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "space-y-3.5";
+        sectionEl.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-400/35 bg-purple-900/50 text-base shadow-neon-sm">
+                ${cat.icon}
+              </div>
+              <h3 class="text-lg font-black text-white sm:text-xl">${cat.name}</h3>
+            </div>
+            <span class="rounded-full border border-purple-400/35 bg-purple-950/80 px-3 py-1 text-xs font-bold text-purple-200">
+              ${catServices.length} خدمات
+            </span>
+          </div>
+        `;
+
+        const gridEl = document.createElement("div");
+        gridEl.className = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3";
+
+        catServices.forEach(srv => {
+          const card = document.createElement("article");
+          card.className = "glass-card group flex cursor-pointer flex-col justify-between rounded-3xl p-4 transition hover:-translate-y-1 hover:border-purple-400/60 hover:shadow-neon-sm";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full border border-purple-400/30 bg-purple-900/45 px-3 py-1 text-[11px] font-bold text-purple-200">
+                  ${cat.name}
+                </span>
+                <div class="flex h-9 w-9 items-center justify-center rounded-full border border-purple-400/30 bg-purple-950/80 text-sm">
+                  ${cat.icon}
+                </div>
+              </div>
+
+              <h4 class="mt-3.5 text-lg font-black leading-snug text-white">
+                ${srv.name}
+              </h4>
+              <p class="mt-1.5 text-xs font-semibold leading-relaxed text-purple-200/75">
+                ${srv.description || "تنفيذ سريع ومضمون عبر متجر مشهوور."}
+              </p>
+            </div>
+
+            <div class="mt-5 flex items-end justify-between gap-3 border-t border-purple-500/15 pt-3.5">
+              <div>
+                <span class="block text-[11px] font-bold text-purple-300/75">السعر</span>
+                <span class="text-base font-black text-white">${srv.price || "حسب الطلب"}</span>
+              </div>
+              <button type="button" class="btn-green inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-white">
+                <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.03 2 11c0 2.13.84 4.09 2.24 5.63L3 22l5.61-1.47A10.6 10.6 0 0012 20c5.52 0 10-4.03 10-9s-4.48-9-10-9z" />
+                </svg>
+                اطلب الآن
+              </button>
+            </div>
+          `;
+          card.onclick = () => openOrderModal(srv, cat.name);
+          gridEl.appendChild(card);
+        });
+
+        sectionEl.appendChild(gridEl);
+        container.appendChild(sectionEl);
+      });
+
+      emptyState.classList.toggle("hidden", visibleCount > 0);
+      renderAdminServicesTable();
+    }
+
+    // بناء نص الرسالة الجاهزة حسب الخدمة والآيدي والملاحظات
+    function buildOrderMessage() {
+      const idVal = document.getElementById("orderIdInput").value.trim();
+      const notesVal = document.getElementById("orderNotesInput").value.trim();
+
+      if (selectedService) {
+        const baseReq = selectedService.defaultOrderMessage || `أريد طلب خدمة: ${selectedService.name}`;
+        let msg = `مرحباً متجر مشهوور، ${baseReq}`;
+        if (idVal) msg += ` | الآيدي: ${idVal}`;
+        if (notesVal) msg += ` | ملاحظات: ${notesVal}`;
+        return msg;
+      }
+
+      let directMsg = "مرحباً متجر مشهوور، أرغب بالتواصل وطلب خدمة";
+      if (idVal) directMsg += ` | الآيدي: ${idVal}`;
+      if (notesVal) directMsg += ` | ملاحظات: ${notesVal}`;
+      return directMsg;
+    }
+
+    function refreshOrderPreview() {
+      document.getElementById("orderMessageText").value = buildOrderMessage();
+    }
+
+    function openOrderModal(srv = null, categoryLabel = "تواصل مباشر") {
+      selectedService = srv;
+      document.getElementById("orderModalCategory").textContent = categoryLabel;
+      document.getElementById("orderModalTitle").textContent = srv ? srv.name : "تواصل مباشر مع المتجر";
+      document.getElementById("orderModalPrice").textContent = srv ? (srv.price || "حسب الطلب") : "واتساب مباشر";
+      document.getElementById("orderIdInput").value = "";
+      document.getElementById("orderNotesInput").value = "";
+      document.getElementById("orderFeedback").textContent = "";
+      refreshOrderPreview();
+
+      const modal = document.getElementById("orderModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById("orderModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // إدارة الخدمات في لوحة الأدمن
+    function populateCategorySelect() {
+      const select = document.getElementById("srvCatInput");
+      select.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = `${cat.icon} ${cat.name}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function resetServiceEditor() {
+      editingServiceId = null;
+      document.getElementById("srvFormHeading").textContent = "إضافة خدمة جديدة";
+      document.getElementById("saveServiceBtn").textContent = "+ إضافة ومزامنة مع Firestore";
+      document.getElementById("cancelEditSrvBtn").classList.add("hidden");
+      document.getElementById("srvNameInput").value = "";
+      document.getElementById("srvPriceInput").value = "";
+      document.getElementById("srvDescInput").value = "";
+    }
+
+    function renderAdminServicesTable() {
+      const listEl = document.getElementById("adminServicesList");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      const q = adminFilter.trim().toLowerCase();
+      const rows = (state.services || []).filter(s =>
+        !q || s.name.toLowerCase().includes(q) || (s.price && s.price.toLowerCase().includes(q))
+      );
+
+      rows.forEach(srv => {
+        const cat = CATEGORIES.find(c => c.id === srv.category) || { name: "قسم", icon: "✨" };
+        const item = document.createElement("div");
+        item.className = "flex items-center justify-between gap-2 rounded-xl border border-purple-500/20 bg-[#090518]/85 px-3 py-2";
+        item.innerHTML = `
+          <div class="min-w-0">
+            <p class="truncate text-xs font-extrabold text-white">${srv.name}</p>
+            <p class="text-[10px] font-semibold text-purple-300/75">${cat.icon} ${cat.name} • <span class="text-emerald-400">${srv.price || ""}</span></p>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button type="button" class="btn-edit btn-purple rounded-lg px-2.5 py-1 text-[10px] font-bold">تعديل</button>
+            <button type="button" class="btn-del btn-red rounded-lg px-2.5 py-1 text-[10px] font-bold">حذف</button>
+          </div>
+        `;
+
+        item.querySelector(".btn-edit").onclick = () => {
+          editingServiceId = srv.id;
+          document.getElementById("srvFormHeading").textContent = `تعديل خدمة: ${srv.name}`;
+          document.getElementById("saveServiceBtn").textContent = "💾 حفظ التعديل ومزامنته";
+          document.getElementById("cancelEditSrvBtn").classList.remove("hidden");
+          document.getElementById("srvNameInput").value = srv.name || "";
+          document.getElementById("srvCatInput").value = srv.category || "games";
+          document.getElementById("srvPriceInput").value = srv.price || "";
+          document.getElementById("srvDescInput").value = srv.description || "";
+          document.getElementById("srvNameInput").focus();
+        };
+
+        item.querySelector(".btn-del").onclick = async () => {
+          state.services = state.services.filter(x => x.id !== srv.id);
+          renderStorefront();
+          await pushToFirestore(`تم حذف الخدمة (${srv.name}) والمزامنة`);
+        };
+
+        listEl.appendChild(item);
+      });
+    }
+
+    function loadSettingsIntoInputs() {
+      document.getElementById("fsProjectIdInput").value = state.projectId || DEFAULT_PROJECT_ID;
+      document.getElementById("fsDocPathInput").value = state.docPath || DEFAULT_DOC_PATH;
+      document.getElementById("editStoreName").value = state.title || "";
+      document.getElementById("editStoreSubtitle").value = state.subtitle || "";
+      document.getElementById("editBrandLogo").value = state.brandLogo || "M";
+      document.getElementById("editWhatsappNum").value = state.phone || "";
+      document.getElementById("editHeroHeadline").value = state.heroHeadline || "";
+      document.getElementById("editCopyright").value = state.copyright || "";
+      const tg = (state.socials || []).find(s => s.label === "تيليجرام");
+      const ig = (state.socials || []).find(s => s.label === "إنستغرام");
+      document.getElementById("editTelegramUrl").value = tg ? tg.url : "https://t.me/";
+      document.getElementById("editInstagramUrl").value = ig ? ig.url : "https://instagram.com/";
+    }
+
+    // عمليات Firebase Firestore (onSnapshot, getDoc, setDoc)
+    function startLiveSubscription() {
+      if (unsubscribeLive) {
+        try { unsubscribeLive(); } catch (e) {}
+      }
+      try {
+        const ref = getStoreDocRef();
+        unsubscribeLive = onSnapshot(
+          ref,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const remote = snapshot.data();
+              if (remote && Array.isArray(remote.services) && remote.services.length > 0) {
+                state = {
+                  ...defaultState,
+                  ...remote,
+                  projectId: state.projectId,
+                  docPath: state.docPath
+                };
+                persistLocalState();
+                renderStorefront();
+                setSyncStatus("متصل • Firestore مباشر", true);
+                logSync(`LIVE 200 OK — مزامنة فورية (${state.services.length} خدمة).`, "ok");
+              }
+            } else {
+              setSyncStatus("جاهز • بانتظار الرفع", true);
+              logSync(`المستند ${ref.path} غير موجود بعد؛ استخدم زر "رفع PUT" لإنشائه.`, "info");
+            }
+          },
+          (error) => {
+            setSyncStatus("احتياطي محلي", false);
+            logSync(`تنبيه الاتصال الفوري: ${error.message}`, "err");
+          }
+        );
+      } catch (err) {
+        setSyncStatus("احتياطي محلي", false);
+        logSync(`خطأ إعداد المستمع: ${err.message}`, "err");
+      }
+    }
+
+    async function fetchFromFirestore() {
+      try {
+        const ref = getStoreDocRef();
+        logSync(`GET — جاري الجلب من ${ref.path}...`);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && Array.isArray(data.services)) {
+            state = {
+              ...defaultState,
+              ...data,
+              projectId: state.projectId,
+              docPath: state.docPath
+            };
+            persistLocalState();
+            renderStorefront();
+            loadSettingsIntoInputs();
+            setSyncStatus("متصل • Firestore مباشر", true);
+            logSync(`GET 200 OK — تم جلب ${state.services.length} خدمة بنجاح.`, "ok");
+            showToast(`تم جلب ${state.services.length} خدمة من Firestore`);
+          }
+        } else {
+          logSync(`GET 404 — لا يوجد مستند في ${ref.path}.`, "err");
+          showToast("المستند غير موجود في Firestore");
+        }
+      } catch (err) {
+        setSyncStatus("احتياطي محلي", false);
+        logSync(`GET ERROR — ${err.message}`, "err");
+        showToast("تعذر الجلب، يتم عرض النسخة المحلية");
+      }
+    }
+
+    async function pushToFirestore(toastMessage = null) {
+      persistLocalState();
+      setSyncStatus("جاهز • محفوظ محلياً", true);
+      try {
+        const ref = getStoreDocRef();
+        const payload = {
+          title: state.title,
+          subtitle: state.subtitle,
+          brandLogo: state.brandLogo,
+          heroHeadline: state.heroHeadline,
+          phone: state.phone,
+          copyright: state.copyright,
+          adminPasswordHash: state.adminPasswordHash,
+          socials: state.socials,
+          services: state.services,
+          updatedAt: Date.now()
+        };
+        await setDoc(ref, payload, { merge: true });
+        setSyncStatus("متصل • Firestore مباشر", true);
+        logSync(`PUT 200 OK — تم رفع ومزامنة ${state.services.length} خدمة إلى ${ref.path}.`, "ok");
+        showToast(toastMessage || `تم الحفظ والمزامنة (${state.services.length} خدمة)`);
+      } catch (err) {
+        setSyncStatus("احتياطي محلي", false);
+        logSync(`PUT ERROR — ${err.message} (تم الحفظ محلياً).`, "err");
+        showToast("تم الحفظ محلياً (تعذر الوصول إلى Firestore)");
+      }
+    }
+
+    // ربط أحداث الواجهة
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderStorefront();
+    });
+
+    document.getElementById("adminSrvFilter").addEventListener("input", (e) => {
+      adminFilter = e.target.value;
+      renderAdminServicesTable();
+    });
+
+    document.getElementById("resetSearchBtn").addEventListener("click", () => {
+      searchQuery = "";
+      activeCategory = "all";
+      document.getElementById("searchInput").value = "";
+      renderStorefront();
+    });
+
+    document.getElementById("showAllBtn").addEventListener("click", () => {
+      activeCategory = "all";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      renderStorefront();
+      document.getElementById("sectionsContainer").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("directContactBtn").addEventListener("click", () => openOrderModal(null, "تواصل مباشر"));
+    document.getElementById("headerGetBtn").addEventListener("click", fetchFromFirestore);
+
+    // أحداث نافذة الطلب والواتساب
+    document.getElementById("orderIdInput").addEventListener("input", refreshOrderPreview);
+    document.getElementById("orderNotesInput").addEventListener("input", refreshOrderPreview);
+    document.getElementById("closeOrderModalBtn").addEventListener("click", closeOrderModal);
+    document.getElementById("closeOrderModalFooterBtn").addEventListener("click", closeOrderModal);
+
+    document.getElementById("copyMessageBtn").addEventListener("click", () => {
+      const msg = buildOrderMessage();
+      const ok = copyToClipboard(msg, "تم نسخ رسالة الطلب");
+      if (ok) {
+        document.getElementById("orderFeedback").textContent = "تم نسخ الرسالة بنجاح.";
+      }
+    });
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
+      const msg = buildOrderMessage();
+      const phoneClean = (state.phone || defaultState.phone).replace(/\D/g, "");
+      const waUrl = `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`;
+      copyToClipboard(msg, "تم تجهيز رسالة الطلب للواتساب");
+      document.getElementById("orderFeedback").textContent = `جاري فتح واتساب على الرقم +${phoneClean}...`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    });
+
+    // أحداث لوحة تحكم الأدمن
+    const adminModal = document.getElementById("adminModal");
+    const loginView = document.getElementById("adminLoginView");
+    const panelView = document.getElementById("adminPanelView");
+
+    function closeAdminModal() {
+      adminModal.classList.add("hidden");
+      adminModal.classList.remove("flex");
+    }
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("adminPassInput").value = "";
+      adminModal.classList.remove("hidden");
+      adminModal.classList.add("flex");
+    });
+
+    document.getElementById("closeLoginBtn").addEventListener("click", closeAdminModal);
+    document.getElementById("closeAdminBtn").addEventListener("click", closeAdminModal);
+
+    document.getElementById("lockAdminBtn").addEventListener("click", () => {
+      panelView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      document.getElementById("adminPassInput").value = "";
+    });
+
+    document.getElementById("adminLoginBtn").addEventListener("click", async () => {
+      const pass = document.getElementById("adminPassInput").value;
+      const hash = await sha256Hex(pass);
+      const expected = state.adminPasswordHash || DEFAULT_PASS_HASH;
+      if (hash !== expected) {
+        document.getElementById("loginError").textContent = "كلمة المرور غير صحيحة.";
+        return;
+      }
+      document.getElementById("loginError").textContent = "";
+      loginView.classList.add("hidden");
+      panelView.classList.remove("hidden");
+      loadSettingsIntoInputs();
+    });
+
+    // تبديل التبويبات
+    document.querySelectorAll(".admin-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tabKey = btn.getAttribute("data-tab");
+        document.querySelectorAll(".admin-tab-content").forEach(pane => pane.classList.add("hidden"));
+        document.getElementById(`tab-${tabKey}`).classList.remove("hidden");
+      });
+    });
+
+    // حفظ إعدادات Firestore
+    document.getElementById("saveFsSettingsBtn").addEventListener("click", async () => {
+      state.projectId = document.getElementById("fsProjectIdInput").value.trim() || DEFAULT_PROJECT_ID;
+      state.docPath = document.getElementById("fsDocPathInput").value.trim() || DEFAULT_DOC_PATH;
+      persistLocalState();
+      startLiveSubscription();
+      logSync(`تم حفظ إعدادات Firestore (${state.projectId} / ${state.docPath}).`, "ok");
+      showToast("تم حفظ إعدادات Firestore");
+    });
+
+    document.getElementById("syncGetBtn").addEventListener("click", fetchFromFirestore);
+    document.getElementById("syncPutBtn").addEventListener("click", () => pushToFirestore("PUT — تم رفع البيانات إلى Firestore"));
+
+    // إضافة / تعديل خدمة
+    document.getElementById("cancelEditSrvBtn").addEventListener("click", resetServiceEditor);
+
+    document.getElementById("saveServiceBtn").addEventListener("click", async () => {
+      const name = document.getElementById("srvNameInput").value.trim();
+      const category = document.getElementById("srvCatInput").value;
+      const price = document.getElementById("srvPriceInput").value.trim() || "300 ل.س Syp";
+      const description = document.getElementById("srvDescInput").value.trim() || "خدمة رقمية سريعة ومضمونة.";
+
+      if (!name) {
+        showToast("يرجى إدخال اسم الخدمة");
+        return;
+      }
+
+      if (editingServiceId) {
+        const idx = state.services.findIndex(s => s.id === editingServiceId);
+        if (idx !== -1) {
+          state.services[idx] = {
+            ...state.services[idx],
+            name,
+            category,
+            price,
+            description,
+            defaultOrderMessage: `أريد طلب خدمة: ${name}`
+          };
+        }
+      } else {
+        state.services.unshift({
+          id: `srv-${Date.now()}`,
+          category,
+          name,
+          description,
+          price,
+          defaultOrderMessage: `أريد طلب خدمة: ${name}`
+        });
+      }
+
+      const feedbackMsg = editingServiceId ? `تم تعديل (${name}) ومزامنته` : `تمت إضافة (${name}) ومزامنتها`;
+      resetServiceEditor();
+      renderStorefront();
+      await pushToFirestore(feedbackMsg);
+    });
+
+    // حفظ إعدادات المتجر والروابط
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      state.title = document.getElementById("editStoreName").value.trim() || defaultState.title;
+      state.subtitle = document.getElementById("editStoreSubtitle").value.trim() || defaultState.subtitle;
+      state.brandLogo = document.getElementById("editBrandLogo").value.trim() || "M";
+      state.phone = document.getElementById("editWhatsappNum").value.trim() || defaultState.phone;
+      state.heroHeadline = document.getElementById("editHeroHeadline").value.trim() || defaultState.heroHeadline;
+      state.copyright = document.getElementById("editCopyright").value.trim() || defaultState.copyright;
+      const tgUrl = document.getElementById("editTelegramUrl").value.trim() || "https://t.me/";
+      const igUrl = document.getElementById("editInstagramUrl").value.trim() || "https://instagram.com/";
+      const waDigits = state.phone.replace(/\D/g, "");
+
+      state.socials = [
+        { label: "تيليجرام", url: tgUrl },
+        { label: "واتساب", url: `https://wa.me/${waDigits}` },
+        { label: "إنستغرام", url: igUrl }
+      ];
+
+      renderStorefront();
+      await pushToFirestore("تم حفظ ومزامنة إعدادات المتجر");
+    });
+
+    // استعادة الكتالوج الافتراضي (84 خدمة)
+    document.getElementById("restoreDefaultsBtn").addEventListener("click", async () => {
+      state.services = buildDefaultServices();
+      resetServiceEditor();
+      renderStorefront();
+      await pushToFirestore("تمت استعادة الكتالوج الافتراضي (84 خدمة)");
+    });
+
+    // تصدير واستيراد JSON
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mashor-store-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      logSync("تم تصدير نسخة JSON بنجاح.", "ok");
+      showToast("تم تصدير ملف JSON");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.services)) {
+            state = {
+              ...defaultState,
+              ...parsed,
+              projectId: state.projectId,
+              docPath: state.docPath
+            };
+            renderStorefront();
+            loadSettingsIntoInputs();
+            await pushToFirestore(`تم استيراد ومزامنة ${state.services.length} خدمة`);
+          } else {
+            logSync("صيغة ملف JSON غير صالحة.", "err");
+          }
+        } catch (err) {
+          logSync(`خطأ في استيراد JSON: ${err.message}`, "err");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // تحديث كلمة سر الأدمن
+    document.getElementById("updatePassBtn").addEventListener("click", async () => {
+      const p1 = document.getElementById("newPassInput").value;
+      const p2 = document.getElementById("confirmPassInput").value;
+      const fb = document.getElementById("passFeedback");
+
+      if (!p1 || p1.length < 4) {
+        fb.className = "min-h-[1.2rem] text-xs font-bold text-rose-400";
+        fb.textContent = "كلمة المرور يجب أن تكون 4 أحرف على الأقل.";
+        return;
+      }
+      if (p1 !== p2) {
+        fb.className = "min-h-[1.2rem] text-xs font-bold text-rose-400";
+        fb.textContent = "كلمتا المرور غير متطابقتين.";
+        return;
+      }
+
+      state.adminPasswordHash = await sha256Hex(p1);
+      document.getElementById("newPassInput").value = "";
+      document.getElementById("confirmPassInput").value = "";
+      fb.className = "min-h-[1.2rem] text-xs font-bold text-emerald-400";
+      fb.textContent = "تم تحديث كلمة المرور ومزامنتها.";
+      await pushToFirestore("تم تحديث كلمة سر الأدمن");
+    });
+
+    // تهيئة وتشغيل التطبيق
+    populateCategorySelect();
+    loadSettingsIntoInputs();
+    renderStorefront();
+    startLiveSubscription();
+  </script>
+</body>
+</html>
